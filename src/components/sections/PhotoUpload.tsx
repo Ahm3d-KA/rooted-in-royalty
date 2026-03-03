@@ -40,10 +40,10 @@ export function PhotoUpload() {
   }
 
   return (
-    <section id="upload" className="px-6 py-24">
+    <section id="upload" className="px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-3xl">
         {/* Header */}
-        <div className="mb-12 max-w-xl">
+        <div className="mb-8 max-w-xl sm:mb-12">
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
             Step 1
           </p>
@@ -67,7 +67,7 @@ export function PhotoUpload() {
           onDragLeave={() => setState("idle")}
           onDrop={handleDrop}
           className={cn(
-            "relative flex min-h-72 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed transition-colors",
+            "relative flex min-h-56 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed transition-colors sm:min-h-72",
             state === "dragging"
               ? "border-primary bg-primary/5"
               : "border-border bg-muted/30 hover:border-primary/50 hover:bg-muted/50",
@@ -110,10 +110,10 @@ export function PhotoUpload() {
               </div>
               <div>
                 <p className="text-sm font-medium text-foreground">
-                  {state === "dragging" ? "Drop it here" : "Drag & drop your photo here"}
+                  {state === "dragging" ? "Drop it here" : "Add a photo of your hair"}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  or click to browse &middot; JPG, PNG, WEBP
+                  <span className="hidden sm:inline">Drag & drop or </span>tap to browse &middot; JPG, PNG, WEBP
                 </p>
               </div>
             </div>

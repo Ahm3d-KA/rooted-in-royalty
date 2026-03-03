@@ -2,7 +2,7 @@ import { Button } from "@/components/ui";
 
 export function Hero() {
   return (
-    <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-6 py-24 text-center">
+    <section className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-background px-6 py-16 text-center sm:py-24">
       {/* Background gradient blob */}
       <div
         aria-hidden
@@ -19,7 +19,7 @@ export function Hero() {
         </span>
 
         {/* Headline */}
-        <h1 className="text-5xl font-bold leading-[1.1] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
+        <h1 className="text-4xl font-bold leading-[1.1] tracking-tight text-foreground sm:text-5xl lg:text-7xl">
           Know your hair.{" "}
           <span className="text-primary">Own your crown.</span>
         </h1>
@@ -31,11 +31,11 @@ export function Hero() {
         </p>
 
         {/* CTAs */}
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <Button href="#upload" size="lg" className="min-w-45">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <Button href="#upload" size="lg" className="w-full sm:w-auto sm:min-w-45">
             Get Started
           </Button>
-          <Button href="#quiz" size="lg" variant="secondary" className="min-w-45">
+          <Button href="#quiz" size="lg" variant="secondary" className="w-full sm:w-auto sm:min-w-45">
             Take the Quiz
           </Button>
         </div>

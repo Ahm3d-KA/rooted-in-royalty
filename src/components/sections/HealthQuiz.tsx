@@ -340,8 +340,8 @@ export function HealthQuiz() {
     const results = deriveResults(answers);
 
     return (
-      <section id="quiz" className="px-6 py-24">
-        <div className="mx-auto max-w-3xl space-y-10">
+      <section id="quiz" className="px-6 py-16 sm:py-24">
+        <div className="mx-auto max-w-3xl space-y-6 sm:space-y-10">
 
           {/* Header */}
           <div className="text-center">
@@ -471,7 +471,7 @@ export function HealthQuiz() {
   // ── Review screen ────────────────────────────────────────────────────────
   if (reviewing) {
     return (
-      <section id="quiz" className="bg-muted/40 px-6 py-24">
+      <section id="quiz" className="bg-muted/40 px-6 py-16 sm:py-24">
         <div className="mx-auto max-w-2xl">
           <div className="mb-10">
             <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">Almost there</p>
@@ -507,7 +507,7 @@ export function HealthQuiz() {
 
   // ── Quiz screen ──────────────────────────────────────────────────────────
   return (
-    <section id="quiz" className="bg-muted/40 px-6 py-24">
+    <section id="quiz" className="bg-muted/40 px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-2xl">
         <div className="mb-10 max-w-xl">
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">Step 2</p>
