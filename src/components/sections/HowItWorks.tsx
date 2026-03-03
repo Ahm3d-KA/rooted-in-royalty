@@ -21,7 +21,7 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <section className="bg-muted/40 px-6 py-24">
+    <section id="how-it-works" className="bg-muted/40 px-6 py-24">
       <div className="mx-auto max-w-5xl">
         {/* Header */}
         <div className="mb-16 max-w-xl">

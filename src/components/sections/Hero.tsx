@@ -32,10 +32,10 @@ export function Hero() {
 
         {/* CTAs */}
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Button size="lg" className="min-w-[180px]">
+          <Button href="#upload" size="lg" className="min-w-45">
             Get Started
           </Button>
-          <Button size="lg" variant="secondary" className="min-w-[180px]">
+          <Button href="#quiz" size="lg" variant="secondary" className="min-w-45">
             Take the Quiz
           </Button>
         </div>
