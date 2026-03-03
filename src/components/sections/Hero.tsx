@@ -15,25 +15,25 @@ export function Hero() {
         {/* Badge */}
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-4 py-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-          Built for Black men in the UK
+          For young Black men in the UK
         </span>
 
         {/* Headline */}
         <h1 className="text-5xl font-bold leading-[1.1] tracking-tight text-foreground sm:text-6xl lg:text-7xl">
-          Your hair health,{" "}
-          <span className="text-primary">understood.</span>
+          Know your hair.{" "}
+          <span className="text-primary">Own your crown.</span>
         </h1>
 
         {/* Subtext */}
         <p className="max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
-          A clinical assessment tool designed specifically for Black men
-          navigating hair loss and alopecia — providing clarity, not guesswork.
+          Learn to braid, understand your hair type, and build a care routine
+          that actually works — all in one place, built for you.
         </p>
 
         {/* CTAs */}
         <div className="flex flex-col gap-3 sm:flex-row">
           <Button size="lg" className="min-w-[180px]">
-            Assess My Hair
+            Get Started
           </Button>
           <Button size="lg" variant="secondary" className="min-w-[180px]">
             Take the Quiz
@@ -42,7 +42,7 @@ export function Hero() {
 
         {/* Trust note */}
         <p className="text-xs text-muted-foreground">
-          No account required &middot; Your data stays private &middot; Clinically informed
+          Free to use &middot; No account required &middot; Made in the UK
         </p>
       </div>
 

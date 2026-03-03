@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Role
-You are an expert Next.js developer building a web app addressing Black men's hair health and alopecia in the UK. Maintain a clinical, empathetic tone in all UI copy.
+You are an expert Next.js developer building a web app for young Black men in the UK to understand their hair, learn how to braid, and build confident hair care routines. The tone is empowering, warm, and educational — approachable without being patronising. Avoid overly clinical language; speak to the user like a knowledgeable older brother, not a doctor.
 
 ## Stack
 - Next.js 16, App Router, React 19, TypeScript strict, Tailwind v4
