@@ -42,10 +42,10 @@ const questions: Question[] = [
     id: "wash",
     question: "What does your current wash routine look like?",
     options: [
-      { value: "daily", label: "Every day — it feels dry after", emoji: "🚿" },
-      { value: "weekly", label: "1–2 times a week with shampoo", emoji: "📅" },
-      { value: "cowash", label: "Co-washing (conditioner only)", emoji: "🧴" },
-      { value: "rarely", label: "I rarely wash it", emoji: "😅" },
+      { value: "daily", label: "Every day", emoji: "🚿" },
+      { value: "weekly", label: "Once or twice a week", emoji: "📅" },
+      { value: "monthly", label: "Monthly", emoji: "🗓️" },
+      { value: "rarely", label: "Rarely", emoji: "😅" },
     ],
   },
 ];
