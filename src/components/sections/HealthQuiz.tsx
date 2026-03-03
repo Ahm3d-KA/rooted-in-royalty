@@ -19,16 +19,6 @@ const questions: Question[] = [
     ],
   },
   {
-    id: "state",
-    question: "What is your current hair state?",
-    options: [
-      { value: "buzzcut", label: "Buzz cut / Very short", emoji: "✂️" },
-      { value: "twa", label: "Mini-fro / TWA (Teeny Weeny Afro)", emoji: "✊" },
-      { value: "protective", label: "Currently in braids or locs", emoji: "🔒" },
-      { value: "loose", label: "Long & loose natural", emoji: "🌿" },
-    ],
-  },
-  {
     id: "struggle",
     question: "What is your biggest daily struggle?",
     options: [
