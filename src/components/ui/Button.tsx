@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { AnchorHTMLAttributes, ButtonHTMLAttributes, forwardRef } from "react";
+import { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
@@ -56,21 +56,13 @@ const Spinner = () => (
   </svg>
 );
 
-const Button = forwardRef<
-  HTMLButtonElement | HTMLAnchorElement,
-  ButtonProps
->(({ className, variant = "primary", size = "md", loading = false, children, ...props }, ref) => {
+function Button({ className, variant = "primary", size = "md", loading = false, children, ...props }: ButtonProps) {
   const classes = cn(baseStyles, variants[variant], sizes[size], className);
 
   if ("href" in props && props.href !== undefined) {
     const { href, ...anchorProps } = props as ButtonAsAnchor;
     return (
-      <a
-        ref={ref as React.Ref<HTMLAnchorElement>}
-        href={href}
-        className={classes}
-        {...anchorProps}
-      >
+      <a href={href} className={classes} {...anchorProps}>
         {loading && <Spinner />}
         {children}
       </a>
@@ -79,17 +71,11 @@ const Button = forwardRef<
 
   const { ...buttonProps } = props as ButtonAsButton;
   return (
-    <button
-      ref={ref as React.Ref<HTMLButtonElement>}
-      className={classes}
-      {...buttonProps}
-    >
+    <button className={classes} {...buttonProps}>
       {loading && <Spinner />}
       {children}
     </button>
   );
-});
-
-Button.displayName = "Button";
+}
 
 export { Button };

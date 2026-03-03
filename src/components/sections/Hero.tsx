@@ -15,7 +15,7 @@ export function Hero() {
         {/* Badge */}
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-4 py-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-          For young Black men in the UK
+          For Black people in the UK
         </span>
 
         {/* Headline */}
