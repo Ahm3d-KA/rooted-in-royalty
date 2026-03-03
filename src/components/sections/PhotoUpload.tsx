@@ -4,120 +4,202 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui";
 import { useRef, useState } from "react";
 
-type UploadState = "idle" | "dragging" | "preview";
+type PhotoSlotId = "front" | "left" | "right" | "back" | "top";
+type Previews = Record<PhotoSlotId, string | null>;
+
+interface SlotConfig {
+  id: PhotoSlotId;
+  label: string;
+  emoji: string;
+  instruction: string;
+  tip: string;
+}
+
+const slots: SlotConfig[] = [
+  {
+    id: "front",
+    label: "Front",
+    emoji: "👤",
+    instruction: "Face the camera directly, chin level, hair loose and natural",
+    tip: "Face a window for natural light — don't stand in front of one",
+  },
+  {
+    id: "left",
+    label: "Left side",
+    emoji: "⬅️",
+    instruction: "Turn 90° to show your left temple and hairline",
+    tip: "Keep your chin level — don't tilt up or down",
+  },
+  {
+    id: "right",
+    label: "Right side",
+    emoji: "➡️",
+    instruction: "Turn 90° to show your right temple and hairline",
+    tip: "Symmetry helps spot differences between both sides",
+  },
+  {
+    id: "back",
+    label: "Back",
+    emoji: "🔄",
+    instruction: "Turn around fully — tilt head forward to show nape and crown",
+    tip: "Prop your phone up and use the timer, or ask someone to help",
+  },
+  {
+    id: "top",
+    label: "Top (crown)",
+    emoji: "⬆️",
+    instruction: "Hold camera directly above your head, pointing straight down",
+    tip: "Shows your parting, crown density, and overall growth pattern",
+  },
+];
+
+const emptyPreviews: Previews = {
+  front: null,
+  left:  null,
+  right: null,
+  back:  null,
+  top:   null,
+};
 
 export function PhotoUpload() {
-  const [state, setState] = useState<UploadState>("idle");
-  const [preview, setPreview] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [previews, setPreviews]     = useState<Previews>(emptyPreviews);
+  const [activeSlot, setActiveSlot] = useState<PhotoSlotId | null>(null);
+  const inputRef                    = useRef<HTMLInputElement>(null);
 
-  function handleFile(file: File) {
-    if (!file.type.startsWith("image/")) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setPreview(e.target?.result as string);
-      setState("preview");
-    };
-    reader.readAsDataURL(file);
-  }
+  const uploadedCount = Object.values(previews).filter(Boolean).length;
+  const canContinue   = previews.front !== null;
 
-  function handleDrop(e: React.DragEvent) {
-    e.preventDefault();
-    setState("idle");
-    const file = e.dataTransfer.files[0];
-    if (file) handleFile(file);
+  function openPicker(slotId: PhotoSlotId) {
+    setActiveSlot(slotId);
+    if (inputRef.current) inputRef.current.value = "";
+    inputRef.current?.click();
   }
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (file) handleFile(file);
+    if (!file || !activeSlot || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setPreviews((prev) => ({ ...prev, [activeSlot]: ev.target?.result as string }));
+    };
+    reader.readAsDataURL(file);
   }
 
-  function handleClear() {
-    setPreview(null);
-    setState("idle");
-    if (inputRef.current) inputRef.current.value = "";
+  function clearSlot(slotId: PhotoSlotId, e: React.MouseEvent) {
+    e.stopPropagation();
+    setPreviews((prev) => ({ ...prev, [slotId]: null }));
   }
 
   return (
     <section id="upload" className="px-6 py-16 sm:py-24">
       <div className="mx-auto max-w-3xl">
+
         {/* Header */}
-        <div className="mb-8 max-w-xl sm:mb-12">
+        <div className="mb-8 max-w-xl sm:mb-10">
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">
             Step 1
           </p>
           <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Upload a photo of your hair
+            Take 5 photos of your hair
           </h2>
           <p className="mt-4 text-muted-foreground">
-            A clear photo helps us understand your hair type and pattern. Natural
-            lighting works best — no need for anything fancy.
+            Each angle gives us a different view — front, sides, back, and crown.
+            The more you add, the more accurate your results.
           </p>
         </div>
 
-        {/* Drop zone */}
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label="Upload photo"
-          onClick={() => !preview && inputRef.current?.click()}
-          onKeyDown={(e) => e.key === "Enter" && !preview && inputRef.current?.click()}
-          onDragOver={(e) => { e.preventDefault(); setState("dragging"); }}
-          onDragLeave={() => setState("idle")}
-          onDrop={handleDrop}
-          className={cn(
-            "relative flex min-h-56 w-full cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed transition-colors sm:min-h-72",
-            state === "dragging"
-              ? "border-primary bg-primary/5"
-              : "border-border bg-muted/30 hover:border-primary/50 hover:bg-muted/50",
-            preview && "cursor-default"
-          )}
-        >
-          {preview ? (
-            /* Preview */
-            <div className="relative h-72 w-full overflow-hidden rounded-2xl">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={preview}
-                alt="Uploaded hair photo"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-black/40 to-transparent" />
-              <button
-                onClick={(e) => { e.stopPropagation(); handleClear(); }}
-                className="absolute right-3 top-3 rounded-full bg-black/60 p-1.5 text-white transition-colors hover:bg-black/80"
-                aria-label="Remove photo"
+        {/* Continuity Camera banner — desktop only */}
+        <div className="mb-6 hidden items-start gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3 sm:flex">
+          <span className="text-lg leading-none">📱</span>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            <strong className="text-foreground">On a Mac with an iPhone nearby?</strong>{" "}
+            When you tap any slot below, your iPhone will appear as a camera option automatically — no cables or apps needed.
+          </p>
+        </div>
+
+        {/* Photo grid */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+          {slots.map((slot) => {
+            const preview = previews[slot.id];
+            return (
+              <div
+                key={slot.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Add ${slot.label} photo`}
+                onClick={() => openPicker(slot.id)}
+                onKeyDown={(e) => e.key === "Enter" && openPicker(slot.id)}
+                className={cn(
+                  "group relative cursor-pointer overflow-hidden rounded-2xl border-2 transition-all",
+                  preview
+                    ? "border-primary"
+                    : "border-dashed border-border hover:border-primary/50 hover:bg-muted/30"
+                )}
               >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-          ) : (
-            /* Idle / dragging */
-            <div className="flex flex-col items-center gap-4 p-8 text-center">
-              <div className={cn(
-                "flex h-16 w-16 items-center justify-center rounded-full border-2 transition-colors",
-                state === "dragging" ? "border-primary bg-primary/10" : "border-border bg-background"
-              )}>
-                <svg
-                  className={cn("h-7 w-7 transition-colors", state === "dragging" ? "text-primary" : "text-muted-foreground")}
-                  fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-                </svg>
+                {preview ? (
+                  /* Filled slot */
+                  <div className="relative aspect-square">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={preview}
+                      alt={`${slot.label} photo`}
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-linear-to-t from-black/50 to-transparent" />
+
+                    {/* Gold tick */}
+                    <div className="absolute left-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+                      <svg className="h-3 w-3 text-primary-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+
+                    {/* Remove */}
+                    <button
+                      onClick={(e) => clearSlot(slot.id, e)}
+                      className="absolute right-2 top-2 rounded-full bg-black/60 p-1 text-white transition-colors hover:bg-black/80"
+                      aria-label={`Remove ${slot.label} photo`}
+                    >
+                      <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+
+                    {/* Label */}
+                    <p className="absolute bottom-2 left-2 text-xs font-bold text-white">{slot.label}</p>
+                  </div>
+                ) : (
+                  /* Empty slot */
+                  <div className="flex aspect-square flex-col items-center justify-center gap-2 p-3 text-center sm:p-4">
+                    <span className="text-xl sm:text-2xl">{slot.emoji}</span>
+                    <p className="text-xs font-semibold text-foreground">{slot.label}</p>
+                    <p className="hidden text-xs leading-snug text-muted-foreground sm:block">
+                      {slot.instruction}
+                    </p>
+                  </div>
+                )}
               </div>
-              <div>
-                <p className="text-sm font-medium text-foreground">
-                  {state === "dragging" ? "Drop it here" : "Add a photo of your hair"}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  <span className="hidden sm:inline">Drag & drop or </span>tap to browse &middot; JPG, PNG, WEBP
-                </p>
-              </div>
-            </div>
-          )}
+            );
+          })}
+
+          {/* Tips card — fills 6th slot on desktop */}
+          <div className="hidden flex-col justify-center gap-2 rounded-2xl border border-dashed border-border bg-muted/20 p-4 sm:flex">
+            <p className="text-xs font-semibold text-foreground">Tips for better photos</p>
+            <ul className="space-y-1 text-xs leading-snug text-muted-foreground">
+              <li>Natural light, face a window</li>
+              <li>Hair loose and dry</li>
+              <li>No filter or flash</li>
+              <li>Portrait mode if available</li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Mobile tips */}
+        <div className="mt-4 rounded-xl border border-border bg-muted/20 p-4 sm:hidden">
+          <p className="mb-1.5 text-xs font-semibold text-foreground">Tips for better photos</p>
+          <ul className="space-y-1 text-xs leading-snug text-muted-foreground">
+            <li>Natural light, face a window &middot; Hair loose and dry &middot; No filter or flash</li>
+          </ul>
         </div>
 
         {/* Hidden input */}
@@ -129,19 +211,27 @@ export function PhotoUpload() {
           onChange={handleChange}
         />
 
-        {/* Actions */}
-        <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground">
-            Your photo is processed privately and never shared.
-          </p>
+        {/* Footer */}
+        <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-medium text-foreground">
+              {uploadedCount === 0 && "Add at least a front photo to continue"}
+              {uploadedCount > 0 && uploadedCount < 5 && `${uploadedCount} of 5 photos added — more photos = better results`}
+              {uploadedCount === 5 && "All 5 photos added ✓"}
+            </p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Photos are processed privately and never shared.
+            </p>
+          </div>
           <Button
             size="md"
-            disabled={!preview}
+            disabled={!canContinue}
             onClick={() => document.getElementById("quiz")?.scrollIntoView({ behavior: "smooth" })}
           >
             Continue to Quiz →
           </Button>
         </div>
+
       </div>
     </section>
   );
