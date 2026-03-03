@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 
 type PhotoSlotId = "front" | "left" | "right" | "back" | "top";
 type Previews = Record<PhotoSlotId, string | null>;
@@ -64,26 +64,85 @@ const emptyPreviews: Previews = {
 export function PhotoUpload() {
   const [previews, setPreviews]     = useState<Previews>(emptyPreviews);
   const [activeSlot, setActiveSlot] = useState<PhotoSlotId | null>(null);
-  const inputRef                    = useRef<HTMLInputElement>(null);
+
+  // camera-related state
+  const [devices, setDevices]           = useState<MediaDeviceInfo[]>([]);
+  const [selectedDevice, setSelectedDevice] = useState<string>("");
+  const videoRef                        = useRef<HTMLVideoElement>(null);
+  const streamRef                       = useRef<MediaStream | null>(null);
 
   const uploadedCount = Object.values(previews).filter(Boolean).length;
   const canContinue   = previews.front !== null;
 
   function openPicker(slotId: PhotoSlotId) {
     setActiveSlot(slotId);
-    if (inputRef.current) inputRef.current.value = "";
-    inputRef.current?.click();
   }
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file || !activeSlot || !file.type.startsWith("image/")) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      setPreviews((prev) => ({ ...prev, [activeSlot]: ev.target?.result as string }));
-    };
-    reader.readAsDataURL(file);
+  async function startStream() {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+    }
+    try {
+      const constraints: MediaStreamConstraints = {
+        video: selectedDevice
+          ? { deviceId: { exact: selectedDevice } }
+          : true,
+      };
+      const s = await navigator.mediaDevices.getUserMedia(constraints);
+      streamRef.current = s;
+      if (videoRef.current) videoRef.current.srcObject = s;
+    } catch (err) {
+      console.error("unable to access camera", err);
+    }
   }
+
+  function stopStream() {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+  }
+
+  function closeCamera() {
+    stopStream();
+    setActiveSlot(null);
+  }
+
+  function capture() {
+    if (!videoRef.current || !activeSlot) return;
+    const video = videoRef.current;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (ctx) ctx.drawImage(video, 0, 0);
+    const dataUrl = canvas.toDataURL("image/jpeg");
+    setPreviews((prev) => ({ ...prev, [activeSlot]: dataUrl }));
+    closeCamera();
+  }
+
+  // enumerate devices when a slot is activated
+  useEffect(() => {
+    if (!activeSlot) return;
+    navigator.mediaDevices.enumerateDevices().then((devs) => {
+      const cams = devs.filter((d) => d.kind === "videoinput");
+      setDevices(cams);
+      if (cams.length && !selectedDevice) {
+        setSelectedDevice(cams[0].deviceId);
+      }
+    });
+  }, [activeSlot]);
+
+  // restart stream when selectedDevice changes
+  useEffect(() => {
+    if (activeSlot) {
+      startStream();
+    }
+    // cleanup when unmounting / activeSlot cleared
+    return () => {
+      stopStream();
+    };
+  }, [selectedDevice, activeSlot]);
 
   function clearSlot(slotId: PhotoSlotId, e: React.MouseEvent) {
     e.stopPropagation();
@@ -104,7 +163,9 @@ export function PhotoUpload() {
           </h2>
           <p className="mt-4 text-muted-foreground">
             Each angle gives us a different view — front, sides, back, and crown.
-            The more you add, the more accurate your results.
+            When you tap a slot, your computer camera will open (you can choose
+            between available devices, including an iPhone on Macs). The more you
+            add, the more accurate your results.
           </p>
         </div>
 
@@ -202,14 +263,44 @@ export function PhotoUpload() {
           </ul>
         </div>
 
-        {/* Hidden input */}
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handleChange}
-        />
+        {/* camera capture modal */}
+        {activeSlot && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+            <div className="relative w-full max-w-md rounded-xl bg-background p-4">
+              <h3 className="mb-2 text-lg font-bold text-foreground">
+                Capture {slots.find((s) => s.id === activeSlot)?.label} photo
+              </h3>
+              <div className="mb-2">
+                <select
+                  value={selectedDevice}
+                  onChange={(e) => setSelectedDevice(e.target.value)}
+                  className="w-full rounded border border-border bg-background p-2"
+                >
+                  {devices.map((d) => (
+                    <option key={d.deviceId} value={d.deviceId}>
+                      {d.label || `Camera ${d.deviceId}`}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className="aspect-video w-full rounded bg-black"
+              />
+              <div className="mt-3 flex justify-end gap-2">
+                <Button size="sm" variant="secondary" onClick={closeCamera}>
+                  Cancel
+                </Button>
+                <Button size="sm" onClick={capture}>
+                  Take photo
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Footer */}
         <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
